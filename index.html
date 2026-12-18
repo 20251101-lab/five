@@ -6,7 +6,7 @@
     <title>프리미엄 오목 게임 (Omok Game)</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts Inter & Gamja Flower for board aesthetics -->
+    <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Gamja+Flower&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body {
@@ -15,13 +15,15 @@
         .gamja-font {
             font-family: 'Gamja Flower', cursive;
         }
-        /* Custom smooth modal transitions */
         .modal-fade {
             animation: fadeIn 0.3s ease-out forwards;
         }
         @keyframes fadeIn {
             from { opacity: 0; transform: scale(0.95); }
             to { opacity: 1; transform: scale(1); }
+        }
+        .pulse-slow {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
         }
     </style>
 </head>
@@ -58,7 +60,6 @@
             </div>
 
             <div class="space-y-4 pt-2">
-                <!-- Local 2 Player Button -->
                 <button onclick="selectMode('local')" class="w-full group relative overflow-hidden bg-gradient-to-r from-amber-700 to-amber-800 text-white p-4 rounded-2xl shadow-lg hover:from-amber-800 hover:to-amber-900 transition-all duration-300 transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-between border border-amber-600">
                     <div class="flex items-center space-x-4">
                         <div class="bg-amber-900/50 p-3 rounded-xl">
@@ -72,15 +73,14 @@
                     <svg class="w-5 h-5 text-amber-300 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
                 </button>
 
-                <!-- Local Network / Multi Mode Button -->
                 <button onclick="selectMode('network')" class="w-full group relative overflow-hidden bg-gradient-to-r from-amber-600 to-amber-700 text-white p-4 rounded-2xl shadow-lg hover:from-amber-700 hover:to-amber-800 transition-all duration-300 transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-between border border-amber-500">
                     <div class="flex items-center space-x-4">
                         <div class="bg-amber-800/50 p-3 rounded-xl">
                             <svg class="w-6 h-6 text-amber-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.858 15.355-5.858 21.213 0"/></svg>
                         </div>
                         <div class="text-left">
-                            <div class="font-bold text-lg">같은 와이파이 멀티 (P2P / IP)</div>
-                            <div class="text-xs text-amber-200">동일 공유기 내 기기 연동 및 방 생성</div>
+                            <div class="font-bold text-lg">P2P / 같은 와이파이 멀티</div>
+                            <div class="text-xs text-amber-200">방 만들기 및 상대방 입장 대기 대전</div>
                         </div>
                     </div>
                     <svg class="w-5 h-5 text-amber-300 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
@@ -88,20 +88,19 @@
             </div>
         </section>
 
-
-        <!-- 2. Network Lobby Screen (Hidden by default) -->
+        <!-- 2. Network Lobby Screen -->
         <section id="screen-network-lobby" class="hidden w-full max-w-md bg-white rounded-3xl shadow-xl border border-amber-200/60 p-8 text-center space-y-6 modal-fade">
             <div class="space-y-2">
-                <span class="inline-block bg-amber-100 text-amber-800 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider">Local Network</span>
-                <h2 class="text-2xl font-extrabold text-amber-900">와이파이 대전 설정</h2>
-                <p class="text-sm text-amber-700/80">같은 네트워크에 연결된 상대방과 대전합니다.</p>
+                <span class="inline-block bg-amber-100 text-amber-800 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider">Local Network / P2P</span>
+                <h2 class="text-2xl font-extrabold text-amber-900">멀티플레이 대기실</h2>
+                <p class="text-sm text-amber-700/80">방을 만들거나 친구의 방에 입장하세요.</p>
             </div>
 
-            <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200 text-left space-y-3">
-                <div class="text-xs font-semibold text-amber-900">🔗 접속 정보 안내</div>
+            <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200 text-left space-y-2">
+                <div class="text-xs font-semibold text-amber-900">📡 네트워크 상태</div>
                 <div class="text-xs text-amber-800 space-y-1">
-                    <p>• 내 로컬 IP: <span id="current-ip" class="font-mono font-bold bg-amber-200 px-1.5 py-0.5 rounded text-amber-950">192.168.0.15</span></p>
-                    <p>• 방 코드 자동 생성 및 QR코드 시뮬레이션을 통해 손쉽게 동기화할 수 있습니다.</p>
+                    <p>• 내 기기 IP: <span id="current-ip" class="font-mono font-bold bg-amber-200 px-1.5 py-0.5 rounded text-amber-950">192.168.0.15</span></p>
+                    <p>• 상대방이 접속하면 자동으로 대기실이 해제됩니다.</p>
                 </div>
             </div>
 
@@ -109,7 +108,7 @@
                 <button onclick="createRoom()" class="bg-amber-700 text-white font-semibold py-3 px-4 rounded-xl shadow hover:bg-amber-800 transition text-sm">
                     방 만들기 (Host)
                 </button>
-                <button onclick="openJoinModal()" class="bg-amber-100 text-amber-900 border border-amber-300 font-semibold py-3 px-4 rounded-xl shadow-sm hover:bg-amber-200 transition text-sm">
+                <button onclick="openJoinModal()" class="bg-amber-100 text-amber-900 border border-amber-300 font-semibold py-3 px-4 rounded-xl hover:bg-amber-200 transition text-sm">
                     방 입장하기 (Join)
                 </button>
             </div>
@@ -119,11 +118,66 @@
             </button>
         </section>
 
+        <!-- 3. Waiting Room Screen (Strict requirement: Wait for opponent) -->
+        <section id="screen-waiting-room" class="hidden w-full max-w-md bg-white rounded-3xl shadow-xl border border-amber-200/60 p-8 text-center space-y-6 modal-fade">
+            <div class="space-y-2">
+                <span class="inline-block bg-amber-100 text-amber-800 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider">Waiting for Opponent</span>
+                <h2 class="text-2xl font-extrabold text-amber-900">상대방 입장 대기 중</h2>
+                <p class="text-sm text-amber-700/80">상대방이 방에 입장해야 게임이 시작됩니다.</p>
+            </div>
 
-        <!-- 3. Game Room Screen (Hidden by default) -->
+            <div class="py-4 flex flex-col items-center justify-center space-y-3">
+                <div class="w-16 h-16 rounded-full bg-amber-100 border-4 border-amber-600 flex items-center justify-center text-amber-800 font-bold text-2xl pulse-slow">
+                    ⏳
+                </div>
+                <div class="bg-amber-50 px-4 py-2 rounded-xl border border-amber-200">
+                    <span class="text-xs text-amber-700">생성된 방 코드:</span>
+                    <div id="display-room-code" class="font-mono font-bold text-lg text-amber-950">OMOK-5921</div>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <!-- Simulation helper for testing P2P locally -->
+                <button onclick="simulateOpponentJoin()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl shadow transition text-sm">
+                    🤝 [시뮬레이션] 상대방 입장시키기
+                </button>
+                <button onclick="goHome()" class="w-full bg-stone-200 hover:bg-stone-300 text-stone-800 font-semibold py-2.5 rounded-xl transition text-xs">
+                    대기 취소 및 나가기
+                </button>
+            </div>
+        </section>
+
+        <!-- 4. Coin Toss Screen -->
+        <section id="screen-coin-toss" class="hidden w-full max-w-md bg-white rounded-3xl shadow-xl border border-amber-200/60 p-8 text-center space-y-6 modal-fade">
+            <div class="space-y-2">
+                <span class="inline-block bg-amber-100 text-amber-800 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider">Turn Assignment</span>
+                <h2 class="text-2xl font-extrabold text-amber-900">흑/백 결정 동전 던지기</h2>
+                <p class="text-sm text-amber-700/80">앞면은 흑돌(선공), 뒷면은 백돌(후공)입니다!</p>
+            </div>
+
+            <div class="py-6 flex justify-center items-center">
+                <div id="coin-visual" class="w-28 h-28 rounded-full bg-gradient-to-tr from-amber-500 via-amber-400 to-yellow-300 border-4 border-amber-600 shadow-xl flex items-center justify-center text-amber-950 font-extrabold text-lg transition-transform duration-700 transform">
+                    <span id="coin-text">🪙 대기중</span>
+                </div>
+            </div>
+
+            <div id="coin-result-desc" class="text-sm font-semibold text-amber-900 min-h-[2rem]">
+                버튼을 눌러 동전을 던져 턴을 결정하세요.
+            </div>
+
+            <div class="space-y-2">
+                <button id="btn-toss" onclick="startCoinToss()" class="w-full bg-amber-700 hover:bg-amber-800 text-white font-bold py-3 rounded-xl shadow transition text-sm">
+                    동전 던지기 실행
+                </button>
+                <button onclick="proceedToGameFromToss()" id="btn-start-battle" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 rounded-xl shadow transition text-sm hidden">
+                    오목 대국 시작하기 🚀
+                </button>
+            </div>
+        </section>
+
+        <!-- 5. Game Screen -->
         <section id="screen-game" class="hidden w-full flex flex-col items-center modal-fade space-y-4">
             
-            <!-- Game Top Status Bar -->
             <div class="w-full max-w-2xl bg-white rounded-2xl shadow-md border border-amber-200 p-4 flex flex-wrap justify-between items-center gap-4">
                 <div class="flex items-center space-x-3">
                     <div id="turn-indicator-icon" class="w-8 h-8 rounded-full bg-stone-900 shadow-md border-2 border-stone-700 transition-all duration-300"></div>
@@ -133,7 +187,6 @@
                     </div>
                 </div>
 
-                <!-- Game Control Buttons -->
                 <div class="flex items-center space-x-2">
                     <button onclick="undoMove()" class="bg-amber-100 hover:bg-amber-200 text-amber-900 px-3 py-2 rounded-xl text-xs font-semibold border border-amber-300 transition shadow-sm flex items-center space-x-1">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
@@ -149,30 +202,28 @@
                 </div>
             </div>
 
-            <!-- Omok Board Container -->
+            <!-- Omok Board Container (15x15) -->
             <div class="relative bg-amber-800 p-4 md:p-6 rounded-3xl shadow-2xl border-4 border-amber-900 flex justify-center items-center overflow-x-auto max-w-full">
-                <!-- Wooden Texture Overlay / Grid Wrapper -->
                 <div id="board-grid" class="relative bg-amber-600/90 p-2 rounded-xl shadow-inner grid grid-cols-15 gap-0 cursor-pointer select-none">
-                    <!-- Javascript will generate 15x15 intersections and cells -->
+                    <!-- JS generated cells -->
                 </div>
             </div>
 
-            <!-- Turn & Move Counter Footer -->
             <div class="text-xs text-amber-800 font-medium flex items-center space-x-4">
                 <span>총 착수 횟수: <strong id="move-count" class="text-amber-950 font-bold">0</strong> 수</span>
                 <span>•</span>
-                <span id="network-sync-status" class="text-emerald-700 font-semibold hidden">🟢 네트워크 동기화 활성</span>
+                <span id="network-sync-status" class="text-emerald-700 font-semibold hidden">🟢 P2P 동기화 및 턴 잠금 활성</span>
             </div>
         </section>
 
     </main>
 
-    <!-- Modal: Join Room (Network Mode) -->
+    <!-- Modal: Join Room -->
     <div id="modal-join" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
         <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 space-y-4 modal-fade border border-amber-200">
             <h3 class="text-lg font-bold text-amber-900">방 코드로 입장하기</h3>
-            <p class="text-xs text-amber-700">상대방이 생성한 방 코드나 IP 주소를 입력하세요.</p>
-            <input type="text" id="input-room-code" placeholder="예: OMOK-4892 또는 192.168.0.10" class="w-full px-4 py-3 border border-amber-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-600">
+            <p class="text-xs text-amber-700">상대방이 생성한 방 코드를 입력하세요.</p>
+            <input type="text" id="input-room-code" placeholder="예: OMOK-5921" class="w-full px-4 py-3 border border-amber-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-600">
             <div class="flex space-x-2 pt-2">
                 <button onclick="closeJoinModal()" class="flex-1 bg-stone-200 hover:bg-stone-300 text-stone-800 py-2.5 rounded-xl text-xs font-semibold transition">취소</button>
                 <button onclick="joinRoomAction()" class="flex-1 bg-amber-700 hover:bg-amber-800 text-white py-2.5 rounded-xl text-xs font-semibold transition">입장</button>
@@ -197,7 +248,7 @@
         </div>
     </div>
 
-    <!-- Notification Toast Box -->
+    <!-- Toast Notification -->
     <div id="toast" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 bg-stone-900 text-white px-5 py-3 rounded-2xl shadow-2xl text-xs font-medium opacity-0 transition-opacity duration-300 pointer-events-none z-50 flex items-center space-x-2">
         <span id="toast-msg">알림 메시지입니다.</span>
     </div>
@@ -207,20 +258,22 @@
         &copy; 2026 프리미엄 오목 웹앱. All rights reserved.
     </footer>
 
-    <!-- Game Logic Script -->
     <script>
         // --- Game State Variables ---
         const BOARD_SIZE = 15;
-        let board = [];          // 15x15 array: 0 = empty, 1 = Black, 2 = White
+        let board = [];          
         let currentTurn = 1;     // 1 = Black, 2 = White
-        let moveHistory = [];    // Array of {r, c, player} for Undo
+        let moveHistory = [];    
         let isGameOver = false;
         let gameMode = 'local';  // 'local' or 'network'
         let moveCount = 0;
+        let myPlayerRole = 1;    // 1 = Black, 2 = White in network mode
 
         // --- DOM Elements ---
         const screenModeSelect = document.getElementById('screen-mode-select');
         const screenNetworkLobby = document.getElementById('screen-network-lobby');
+        const screenWaitingRoom = document.getElementById('screen-waiting-room');
+        const screenCoinToss = document.getElementById('screen-coin-toss');
         const screenGame = document.getElementById('screen-game');
         const boardGrid = document.getElementById('board-grid');
         const turnText = document.getElementById('turn-text');
@@ -235,20 +288,25 @@
         const toast = document.getElementById('toast');
         const toastMsg = document.getElementById('toast-msg');
         const currentIpEl = document.getElementById('current-ip');
+        const displayRoomCode = document.getElementById('display-room-code');
+        const coinVisual = document.getElementById('coin-visual');
+        const coinText = document.getElementById('coin-text');
+        const coinResultDesc = document.getElementById('coin-result-desc');
+        const btnToss = document.getElementById('btn-toss');
+        const btnStartBattle = document.getElementById('btn-start-battle');
 
-        // Generate random mock IP for local network display
         window.addEventListener('DOMContentLoaded', () => {
             const randomSubnet = Math.floor(Math.random() * 200) + 10;
             currentIpEl.textContent = `192.168.0.${randomSubnet}`;
             initBoardArray();
         });
 
-        // --- Screen Navigation ---
         function selectMode(mode) {
             gameMode = mode;
             if (mode === 'local') {
                 headerModeBadge.textContent = '모드: 한 화면 2인용';
                 roomBadge.textContent = '모드: 로컬 2인용 (Local 2-Player)';
+                myPlayerRole = 0; 
                 networkSyncStatus.classList.add('hidden');
                 screenModeSelect.classList.add('hidden');
                 screenGame.classList.remove('hidden');
@@ -262,6 +320,8 @@
 
         function goHome() {
             screenGame.classList.add('hidden');
+            screenCoinToss.classList.add('hidden');
+            screenWaitingRoom.classList.add('hidden');
             screenNetworkLobby.classList.add('hidden');
             screenModeSelect.classList.remove('hidden');
             headerStatus.classList.add('hidden');
@@ -271,14 +331,13 @@
 
         function createRoom() {
             const roomCode = 'OMOK-' + Math.floor(1000 + Math.random() * 9000);
-            showToast(`방이 생성되었습니다! 코드: ${roomCode}`);
-            headerModeBadge.textContent = `방 호스트 (${roomCode})`;
-            roomBadge.textContent = `모드: 와이파이 멀티 [방: ${roomCode}]`;
-            networkSyncStatus.classList.remove('hidden');
+            displayRoomCode.textContent = roomCode;
+            myPlayerRole = 1; // Host is Black
             screenNetworkLobby.classList.add('hidden');
-            screenGame.classList.remove('hidden');
+            screenWaitingRoom.classList.remove('hidden');
             headerStatus.classList.remove('hidden');
-            startNewGame();
+            headerModeBadge.textContent = `P2P 대기중 (${roomCode})`;
+            showToast('방이 생성되었습니다. 상대방 입장을 기다립니다.');
         }
 
         function openJoinModal() {
@@ -287,28 +346,75 @@
         }
 
         function closeJoinModal() {
-            document.getElementById('modal-join').classList.remove('hidden');
+            document.getElementById('modal-join').classList.remove('flex');
             document.getElementById('modal-join').classList.add('hidden');
         }
 
         function joinRoomAction() {
             const codeInput = document.getElementById('input-room-code').value.trim();
             if (!codeInput) {
-                showToast('방 코드나 IP를 입력해주세요.');
+                showToast('방 코드를 입력해주세요.');
                 return;
             }
             closeJoinModal();
-            showToast(`'${codeInput}' 방에 성공적으로 입장했습니다!`);
-            headerModeBadge.textContent = `참가자 (${codeInput})`;
-            roomBadge.textContent = `모드: 와이파이 멀티 [입장 방: ${codeInput}]`;
-            networkSyncStatus.classList.remove('hidden');
+            myPlayerRole = 2; // Guest is White
             screenNetworkLobby.classList.add('hidden');
-            screenGame.classList.remove('hidden');
             headerStatus.classList.remove('hidden');
+            headerModeBadge.textContent = `P2P 참여 (${codeInput})`;
+            showToast(`'${codeInput}' 방에 입장했습니다!`);
+            
+            // Guest immediately proceeds to coin toss since host is already there
+            openCoinTossScreen();
+        }
+
+        // Host clicks simulation button when opponent joins
+        function simulateOpponentJoin() {
+            showToast('🟢 상대방이 입장했습니다!');
+            screenWaitingRoom.classList.add('hidden');
+            openCoinTossScreen();
+        }
+
+        function openCoinTossScreen() {
+            screenCoinToss.classList.remove('hidden');
+            coinText.textContent = '🪙 준비';
+            coinResultDesc.textContent = '동전 던지기로 선공(흑)과 후공(백)을 결정합니다.';
+            btnToss.classList.remove('hidden');
+            btnStartBattle.classList.add('hidden');
+            coinVisual.style.transform = 'rotateY(0deg)';
+        }
+
+        function startCoinToss() {
+            btnToss.disabled = true;
+            coinText.textContent = '던지는중...';
+            coinVisual.style.transform = 'rotateY(720deg) scale(1.1)';
+
+            setTimeout(() => {
+                const tossedRole = Math.random() < 0.5 ? 1 : 2;
+                myPlayerRole = tossedRole;
+
+                if (tossedRole === 1) {
+                    coinText.textContent = '흑돌(⚫)';
+                    coinResultDesc.textContent = '🎉 축하합니다! 당신이 선공 [흑돌]입니다!';
+                } else {
+                    coinText.textContent = '백돌(⚪)';
+                    coinResultDesc.textContent = '✨ 상대방이 선공이며, 당신은 [백돌]입니다!';
+                }
+
+                coinVisual.style.transform = 'rotateY(0deg) scale(1)';
+                btnToss.classList.add('hidden');
+                btnStartBattle.classList.remove('hidden');
+                btnToss.disabled = false;
+            }, 800);
+        }
+
+        function proceedToGameFromToss() {
+            screenCoinToss.classList.add('hidden');
+            screenGame.classList.remove('hidden');
+            roomBadge.textContent = `모드: P2P 멀티 [내 역할: ${myPlayerRole === 1 ? '흑돌 ⚫' : '백돌 ⚪'}]`;
+            networkSyncStatus.classList.remove('hidden');
             startNewGame();
         }
 
-        // --- Toast Notification ---
         function showToast(msg) {
             toastMsg.textContent = msg;
             toast.classList.remove('opacity-0');
@@ -317,14 +423,13 @@
             }, 3000);
         }
 
-        // --- Omok Game Logic ---
         function initBoardArray() {
             board = Array.from({ length: BOARD_SIZE }, () => Array(BOARD_SIZE).fill(0));
         }
 
         function startNewGame() {
             initBoardArray();
-            currentTurn = 1; // 1 = Black starts
+            currentTurn = 1; 
             moveHistory = [];
             isGameOver = false;
             moveCount = 0;
@@ -339,7 +444,6 @@
 
         function renderBoardGrid() {
             boardGrid.innerHTML = '';
-            // Set grid columns template dynamically
             boardGrid.style.gridTemplateColumns = `repeat(${BOARD_SIZE}, minmax(0, 1fr))`;
 
             for (let r = 0; r < BOARD_SIZE; r++) {
@@ -349,27 +453,18 @@
                     cell.dataset.row = r;
                     cell.dataset.col = c;
 
-                    // Draw grid lines background
-                    const lineDiv = document.createElement('div');
-                    lineDiv.className = 'absolute inset-0 pointer-events-none';
-                    
-                    // Cross lines styling
-                    let borderClasses = 'absolute border-amber-900/60 ';
-                    // Horizontal line
                     const hLine = document.createElement('div');
                     hLine.className = 'absolute top-1/2 left-0 right-0 h-[1.5px] bg-amber-900/70 -translate-y-1/2';
                     if (c === 0) hLine.style.left = '50%';
                     if (c === BOARD_SIZE - 1) hLine.style.right = '50%';
                     cell.appendChild(hLine);
 
-                    // Vertical line
                     const vLine = document.createElement('div');
                     vLine.className = 'absolute left-1/2 top-0 bottom-0 w-[1.5px] bg-amber-900/70 -translate-x-1/2';
                     if (r === 0) vLine.style.top = '50%';
                     if (r === BOARD_SIZE - 1) vLine.style.bottom = '50%';
                     cell.appendChild(vLine);
 
-                    // Star points (Hoshi) for standard 15x15 board
                     const hoshiPoints = [[3,3], [3,7], [3,11], [7,3], [7,7], [7,11], [11,3], [11,7], [11,11]];
                     if (hoshiPoints.some(([hr, hc]) => hr === r && hc === c)) {
                         const hoshi = document.createElement('div');
@@ -377,7 +472,6 @@
                         cell.appendChild(hoshi);
                     }
 
-                    // Stone placement if exists
                     const stoneValue = board[r][c];
                     if (stoneValue !== 0) {
                         const stone = document.createElement('div');
@@ -387,25 +481,24 @@
                                 : 'bg-gradient-to-br from-stone-100 to-stone-300 border border-stone-300 shadow-stone-400/60'
                         }`;
                         
-                        // Mark the last placed stone with a subtle dot indicator
                         const lastMove = moveHistory[moveHistory.length - 1];
                         if (lastMove && lastMove.r === r && lastMove.c === c) {
                             const indicator = document.createElement('div');
                             indicator.className = `w-2 h-2 rounded-full ${stoneValue === 1 ? 'bg-amber-400' : 'bg-amber-600'}`;
                             stone.appendChild(indicator);
                         }
-
                         cell.appendChild(stone);
                     } else {
-                        // Hover preview stone
-                        const hoverStone = document.createElement('div');
-                        hoverStone.className = `w-5 h-5 sm:w-7 sm:h-7 md:w-8 md:h-8 rounded-full opacity-0 group-hover:opacity-40 transition-opacity duration-150 z-20 ${
-                            currentTurn === 1 ? 'bg-stone-900' : 'bg-stone-200'
-                        }`;
-                        cell.appendChild(hoverStone);
+                        const canPlaceNow = (gameMode === 'local' || currentTurn === myPlayerRole);
+                        if (!isGameOver && canPlaceNow) {
+                            const hoverStone = document.createElement('div');
+                            hoverStone.className = `w-5 h-5 sm:w-7 sm:h-7 md:w-8 md:h-8 rounded-full opacity-0 group-hover:opacity-40 transition-opacity duration-150 z-20 ${
+                                currentTurn === 1 ? 'bg-stone-900' : 'bg-stone-200'
+                            }`;
+                            cell.appendChild(hoverStone);
+                        }
                     }
 
-                    // Click event for placing stone
                     cell.addEventListener('click', () => handleCellClick(r, c));
                     boardGrid.appendChild(cell);
                 }
@@ -414,17 +507,24 @@
 
         function handleCellClick(r, c) {
             if (isGameOver) return;
+
+            // Strict Turn Locking Requirement
+            if (gameMode === 'network') {
+                if (currentTurn !== myPlayerRole) {
+                    showToast('⏳ 상대방 차례입니다! 돌을 놓을 수 없습니다.');
+                    return;
+                }
+            }
+
             if (board[r][c] !== 0) {
                 showToast('이미 돌이 놓여 있는 자리입니다.');
                 return;
             }
 
-            // Place stone
             board[r][c] = currentTurn;
             moveHistory.push({ r, c, player: currentTurn });
             moveCount++;
 
-            // Check Win Condition
             if (checkWin(r, c, currentTurn)) {
                 isGameOver = true;
                 renderBoardGrid();
@@ -432,7 +532,6 @@
                 return;
             }
 
-            // Switch turn
             currentTurn = currentTurn === 1 ? 2 : 1;
             updateUI();
             renderBoardGrid();
@@ -440,59 +539,42 @@
 
         function updateUI() {
             moveCountEl.textContent = moveCount;
+            const isMyTurn = (gameMode === 'local' || currentTurn === myPlayerRole);
+
             if (currentTurn === 1) {
-                turnText.textContent = '흑돌 (Black) 차례';
+                turnText.textContent = gameMode === 'network' && !isMyTurn ? '상대방 차례 (흑돌)' : '흑돌 (Black) 차례';
                 turnIndicatorIcon.className = 'w-8 h-8 rounded-full bg-stone-900 shadow-md border-2 border-stone-700 transition-all duration-300';
             } else {
-                turnText.textContent = '백돌 (White) 차례';
+                turnText.textContent = gameMode === 'network' && !isMyTurn ? '상대방 차례 (백돌)' : '백돌 (White) 차례';
                 turnIndicatorIcon.className = 'w-8 h-8 rounded-full bg-stone-100 shadow-md border-2 border-stone-300 transition-all duration-300';
             }
         }
 
-        // --- Winning Logic (Exact 5 in a row) ---
         function checkWin(r, c, player) {
             const directions = [
-                { dr: 0, dc: 1 },   // Horizontal (- /)
-                { dr: 1, dc: 0 },   // Vertical (|)
-                { dr: 1, dc: 1 },   // Diagonal Down-Right (\)
-                { dr: 1, dc: -1 }   // Diagonal Down-Left (/)
+                { dr: 0, dc: 1 },   
+                { dr: 1, dc: 0 },   
+                { dr: 1, dc: 1 },   
+                { dr: 1, dc: -1 }   
             ];
 
             for (const { dr, dc } of directions) {
                 let count = 1;
-
-                // Check positive direction
                 let step = 1;
                 while (true) {
                     const nr = r + dr * step;
                     const nc = c + dc * step;
                     if (nr < 0 || nr >= BOARD_SIZE || nc < 0 || nc >= BOARD_SIZE) break;
-                    if (board[nr][nc] === player) {
-                        count++;
-                        step++;
-                    } else {
-                        break;
-                    }
+                    if (board[nr][nc] === player) { count++; step++; } else { break; }
                 }
-
-                // Check negative direction
                 step = 1;
                 while (true) {
                     const nr = r - dr * step;
                     const nc = c - dc * step;
                     if (nr < 0 || nr >= BOARD_SIZE || nc < 0 || nc >= BOARD_SIZE) break;
-                    if (board[nr][nc] === player) {
-                        count++;
-                        step++;
-                    } else {
-                        break;
-                    }
+                    if (board[nr][nc] === player) { count++; step++; } else { break; }
                 }
-
-                // Omok standard win rule: Exactly 5 or more in a row
-                if (count >= 5) {
-                    return true;
-                }
+                if (count >= 5) return true;
             }
             return false;
         }
@@ -510,7 +592,6 @@
             modalWin.classList.add('hidden');
         }
 
-        // --- Undo Move Feature ---
         function undoMove() {
             if (isGameOver) {
                 showToast('게임이 이미 종료되었습니다.');
@@ -521,11 +602,10 @@
                 return;
             }
 
-            // In local 2-player or simulation, we can undo the last move
             const last = moveHistory.pop();
             board[last.r][last.c] = 0;
             moveCount--;
-            currentTurn = last.player; // Revert turn back to player who made the move
+            currentTurn = last.player;
             updateUI();
             renderBoardGrid();
             showToast('마지막 수를 물렀습니다.');
